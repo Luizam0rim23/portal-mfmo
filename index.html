@@ -72,6 +72,9 @@ h2::after { content: ""; flex: 1; height: 1px; background: var(--line) }
   border: 1px solid var(--accent); background: var(--accent); color: #fff; display: inline-flex; align-items: center; gap: 6px }
 .btn:hover { background: var(--accent-dark); border-color: var(--accent-dark) }
 @media (prefers-color-scheme: dark) { .btn { color: #1A1617 } }
+.grupos { display: flex; flex-direction: column; gap: 36px }
+.btn.alt { background: var(--surface); color: var(--accent); border-color: var(--accent) }
+.btn.alt:hover { background: var(--accent-soft); border-color: var(--accent) }
 .btn.ghost { background: transparent; color: var(--accent); border-color: var(--line) }
 .btn.ghost:hover { border-color: var(--accent); background: transparent }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
@@ -99,38 +102,53 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 <main class="wrap">
   <p class="intro">Acesso rápido aos sistemas do escritório. Cada serviço abre em uma nova aba.</p>
 
-  <section>
-    <h2>Sistemas</h2>
-    <div class="grid" id="sistemas"></div>
-  </section>
-
-  <section>
-    <h2>Ferramentas</h2>
-    <div class="grid" id="ferramentas"></div>
-  </section>
+  <div id="grupos" class="grupos"></div>
 </main>
 
 <footer class="wrap">Controladoria MFMO · Link fora do ar? Fale com a Controladoria.</footer>
 
 <script>
 // ===== LINKS DO PORTAL (edite aqui) =====
-const SISTEMAS = [
-  { nome: "Pauta", desc: "Audiências da semana por equipe, com prepostos, advogados e links das salas.",
-    url: "https://pauta-mfmo.pages.dev", icone: "cal" },
-  { nome: "Regularização", desc: "Regularização de depósitos, garantias e destinação de valores nos processos.",
-    url: "https://regularizacao-mfmo.pages.dev/", icone: "check" },
-  { nome: "CRM", desc: "Conversas e envio de mensagens de WhatsApp para prepostos e advogados.",
-    url: "https://mensagens-mfmo.pages.dev/#conversas", icone: "chat" },
-  { nome: "Controladoria", desc: "Sistema jurídico da Controladoria: prazos, andamentos e indicadores.",
-    url: "http://172.22.1.188:8501/", icone: "chart", nota: "Só funciona na rede do escritório" },
-  { nome: "Meridio", desc: "Sistema de gestão processual do escritório (Kurier).",
-    url: "https://srvmk03.kuriermeridio.com.br/MFMO/#/home/", icone: "folder" },
-];
-const FERRAMENTAS = [
-  { nome: "Extensão Whom (certificado digital)", icone: "puzzle",
-    desc: "Necessária para usar o certificado digital no Meridio, no PJe e no e-Doc do TST.",
-    url: "https://chromewebstore.google.com/detail/whom-gerenciador-de-certi/lnidijeaekolpfeckelhkomndglcglhh",
-    passos: ["Clique em “Baixar extensão” (abre a Chrome Web Store).", "Clique em “Usar no Chrome” e confirme em “Adicionar extensão”.", "Fixe o ícone do Whom na barra do navegador e reabra o Meridio."] },
+// Cada item: nome, desc, icone, links: [[rótulo, url], ...]; opcionais: nota, passos, largo
+const GRUPOS = [
+  { titulo: "Sistemas do escritório", itens: [
+    { nome: "Pauta", icone: "cal", desc: "Audiências da semana por equipe, com prepostos, advogados e links das salas.",
+      links: [["Abrir", "https://pauta-mfmo.pages.dev"]] },
+    { nome: "Regularização", icone: "check", desc: "Regularização de depósitos, garantias e destinação de valores nos processos.",
+      links: [["Abrir", "https://regularizacao-mfmo.pages.dev/"]] },
+    { nome: "CRM", icone: "chat", desc: "Conversas e envio de mensagens de WhatsApp para prepostos e advogados.",
+      links: [["Abrir", "https://mensagens-mfmo.pages.dev/#conversas"]] },
+    { nome: "Controladoria", icone: "chart", desc: "Sistema jurídico da Controladoria: prazos, andamentos e indicadores.",
+      nota: "Só funciona na rede do escritório", links: [["Abrir", "http://172.22.1.188:8501/"]] },
+    { nome: "Meridio", icone: "folder", desc: "Sistema de gestão processual do escritório (Kurier).",
+      links: [["Abrir", "https://srvmk03.kuriermeridio.com.br/MFMO/#/home/"]] },
+  ]},
+  { titulo: "Sistemas dos clientes", itens: [
+    { nome: "Espaider · Neoenergia", icone: "building", desc: "Sistema jurídico da Neoenergia para cadastro e acompanhamento dos processos.",
+      links: [["Abrir", "https://espaider.neoenergia.com/"]] },
+    { nome: "Benner · Eletrobras", icone: "building", desc: "Módulo jurídico do Benner da Eletrobras. Pede o login da rede Eletrobras.",
+      links: [["Abrir", "https://benner.eletrobras.com/JURIDICO"]] },
+  ]},
+  { titulo: "Seguro garantia", itens: [
+    { nome: "Avita · Emitir apólice", icone: "shield", desc: "Portal Avita para cadastrar e emitir apólices de seguro garantia judicial.",
+      links: [["Emitir apólice", "https://portalavita.com.br/operational/policyCreate"]] },
+    { nome: "SUSEP · Certidões e apólices", icone: "doc", desc: "Certidão de regularidade da seguradora e consulta da apólice de garantia registrada na SUSEP.",
+      links: [["Emitir certidão", "https://www2.susep.gov.br/safe/certidoes/app/certidao/emitir"],
+              ["Consultar apólice", "https://www2.susep.gov.br/safe/apolices/app/garantia"]] },
+  ]},
+  { titulo: "Guias dos TRTs", itens: [
+    { nome: "Custas · GRU Judicial", icone: "receipt", desc: "Emissão da GRU de custas e emolumentos da Justiça do Trabalho, para todos os TRTs.",
+      links: [["Emitir custas", "https://gru.jt.jus.br/gru"]] },
+    { nome: "Depósito judicial (DJ)", icone: "bank", desc: "Guia de depósito judicial trabalhista. Use o banco indicado pelo TRT ou pela vara do processo.",
+      links: [["Caixa", "https://depositojudicial.caixa.gov.br/sigsj_internet/depositos-judiciais/justica-trabalho/"],
+              ["Banco do Brasil", "https://www63.bb.com.br/portalbb/djo/id/IdDeposito,802,4647,4650,0,1.bbx"]] },
+  ]},
+  { titulo: "Ferramentas", itens: [
+    { nome: "Extensão Whom (certificado digital)", icone: "puzzle", largo: true,
+      desc: "Necessária para usar o certificado digital no Meridio, no PJe e no e-Doc do TST.",
+      passos: ["Clique em “Baixar extensão” (abre a Chrome Web Store).", "Clique em “Usar no Chrome” e confirme em “Adicionar extensão”.", "Fixe o ícone do Whom na barra do navegador e reabra o Meridio."],
+      links: [["Baixar extensão", "https://chromewebstore.google.com/detail/whom-gerenciador-de-certi/lnidijeaekolpfeckelhkomndglcglhh"]] },
+  ]},
 ];
 // ========================================
 
@@ -141,33 +159,49 @@ const ICONS = {
   chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   folder: '<path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z"/>',
   puzzle: '<path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4H4a2 2 0 1 1 0-4h2V6h4V4Z"/>',
+  building: '<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/>',
+  doc: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/>',
+  bank: '<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',
 };
 const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const host = u => u.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-const botoes = (item, rotulo) => `
-  <a class="btn" href="${esc(item.url)}" target="_blank" rel="noopener">${rotulo} ↗</a>
-  <button class="btn ghost" type="button" data-copy="${esc(item.url)}">Copiar link</button>`;
+const host = u => u.replace(/^https?:\/\//, "").replace(/[\/:].*$/, "");
 
-document.getElementById("sistemas").innerHTML = SISTEMAS.map(s => `
-  <article class="card">
-    <div class="card-top"><div class="ico">${svg(s.icone)}</div><h3>${esc(s.nome)}</h3></div>
-    <p>${esc(s.desc)}</p>
-    ${s.nota ? `<span class="note">${esc(s.nota)}</span>` : ""}
-    <span class="url">${esc(host(s.url))}</span>
-    <div class="actions">${botoes(s, "Abrir")}</div>
-  </article>`).join("");
-
-document.getElementById("ferramentas").innerHTML = FERRAMENTAS.map(f => `
+function botoes(links) {
+  const abrir = links.map(([r, u], i) =>
+    `<a class="btn${i ? " alt" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${esc(r)} ↗</a>`).join("");
+  const copiar = links.length === 1
+    ? `<button class="btn ghost" type="button" data-copy="${esc(links[0][1])}">Copiar link</button>` : "";
+  return abrir + copiar;
+}
+function card(it) {
+  if (it.largo) return `
   <article class="card wide">
-    <div class="ico">${svg(f.icone)}</div>
+    <div class="ico">${svg(it.icone)}</div>
     <div class="text">
-      <h3>${esc(f.nome)}</h3>
-      <p>${esc(f.desc)}</p>
-      <ol class="steps">${f.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+      <h3>${esc(it.nome)}</h3>
+      <p>${esc(it.desc)}</p>
+      ${it.passos ? `<ol class="steps">${it.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : ""}
     </div>
-    <div class="actions">${botoes(f, "Baixar extensão")}</div>
-  </article>`).join("");
+    <div class="actions">${botoes(it.links)}</div>
+  </article>`;
+  const hosts = [...new Set(it.links.map(l => host(l[1])))].join(" · ");
+  return `
+  <article class="card">
+    <div class="card-top"><div class="ico">${svg(it.icone)}</div><h3>${esc(it.nome)}</h3></div>
+    <p>${esc(it.desc)}</p>
+    ${it.nota ? `<span class="note">${esc(it.nota)}</span>` : ""}
+    <span class="url">${esc(hosts)}</span>
+    <div class="actions">${botoes(it.links)}</div>
+  </article>`;
+}
+document.getElementById("grupos").innerHTML = GRUPOS.map(g => `
+  <section>
+    <h2>${esc(g.titulo)}</h2>
+    <div class="grid">${g.itens.map(card).join("")}</div>
+  </section>`).join("");
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-copy]");
