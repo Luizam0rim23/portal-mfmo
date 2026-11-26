@@ -38,7 +38,23 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body);
 .wrap { max-width: 1040px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 
-header.top { background: var(--surface); border-top: 4px solid var(--accent); border-bottom: 1px solid var(--line) }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-top: 4px solid var(--accent); border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+html { scroll-padding-top: 150px }
+.menu { border-top: 1px solid var(--line) }
+.menu-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap }
+.chips { display: flex; gap: 6px; overflow-x: auto; flex: 1 1 420px; min-width: 0; scrollbar-width: thin }
+.chip { flex: none; text-decoration: none; white-space: nowrap; font: 500 13.5px var(--f-body); color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px }
+.chip:hover { border-color: var(--accent); color: var(--accent) }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff }
+@media (prefers-color-scheme: dark) { .chip.on { color: #1A1617 } }
+.chip small { font: 500 11px var(--f-mono); opacity: .7; margin-left: 4px }
+#busca { flex: 0 1 240px; min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px;
+  font: 14px var(--f-body); color: var(--ink); background: var(--bg) }
+#busca:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.vazio { color: var(--muted); text-align: center; padding: 40px 16px; border: 1px dashed var(--line); border-radius: 10px }
+@media (max-width: 560px) { .brand { padding-block: 10px } .today { display: none } #busca { flex: 1 1 100% } html { scroll-padding-top: 170px } }
 .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 18px }
 .brand-l { display: flex; align-items: center; gap: 18px; min-width: 0; flex-wrap: wrap }
 .logo { height: 48px; width: auto; max-width: 100%; display: block }
@@ -97,6 +113,12 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
     </div>
     <div class="today" id="today"></div>
   </div>
+  <nav class="menu" aria-label="Seções">
+    <div class="wrap menu-in">
+      <div class="chips" id="chips"></div>
+      <input id="busca" type="search" placeholder="Buscar sistema…" aria-label="Buscar sistema" autocomplete="off">
+    </div>
+  </nav>
 </header>
 
 <main class="wrap">
@@ -197,11 +219,46 @@ function card(it) {
     <div class="actions">${botoes(it.links)}</div>
   </article>`;
 }
+const slug = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const semAcento = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 document.getElementById("grupos").innerHTML = GRUPOS.map(g => `
-  <section>
+  <section id="${slug(g.titulo)}">
     <h2>${esc(g.titulo)}</h2>
     <div class="grid">${g.itens.map(card).join("")}</div>
-  </section>`).join("");
+  </section>`).join("") + `<p class="vazio" id="vazio" hidden>Nenhum sistema encontrado.</p>`;
+
+// Menu superior: um atalho por seção, marcado conforme a rolagem
+const chips = document.getElementById("chips");
+chips.innerHTML = GRUPOS.map(g =>
+  `<a class="chip" href="#${slug(g.titulo)}" data-sec="${slug(g.titulo)}">${esc(g.titulo)}<small>${g.itens.length}</small></a>`).join("");
+const marcar = id => chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.sec === id));
+const secoes = [...document.querySelectorAll("#grupos section")];
+const atual = () => {
+  const topo = document.querySelector("header.top").getBoundingClientRect().bottom + 20;
+  const vis = secoes.filter(s => !s.hidden && s.getBoundingClientRect().bottom > topo);
+  if (vis.length) marcar(vis[0].id);
+};
+addEventListener("scroll", atual, { passive: true });
+addEventListener("resize", atual);
+atual();
+
+// Busca: filtra os cards pelo nome, descrição e endereço
+const busca = document.getElementById("busca");
+busca.addEventListener("input", () => {
+  const q = semAcento(busca.value.trim());
+  let total = 0;
+  secoes.forEach(s => {
+    let n = 0;
+    s.querySelectorAll(".card").forEach(c => {
+      const ok = !q || semAcento(c.textContent).includes(q);
+      c.hidden = !ok; if (ok) n++;
+    });
+    s.hidden = n === 0; total += n;
+  });
+  document.getElementById("vazio").hidden = total > 0;
+  chips.querySelectorAll(".chip").forEach(c => { c.hidden = document.getElementById(c.dataset.sec).hidden; });
+});
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-copy]");
