@@ -79,6 +79,8 @@ h2::after { content: ""; flex: 1; height: 1px; background: var(--line) }
 .card-top { display: flex; align-items: center; gap: 12px }
 .ico { width: 42px; height: 42px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none }
 .ico svg { width: 22px; height: 22px }
+.ico.marca { background: #fff; border: 1px solid var(--line) }
+.ico.marca img { width: 30px; height: 30px; object-fit: contain }
 .card h3 { margin: 0; font: 400 22px/1.2 var(--f-display); color: var(--name) }
 .card p { margin: 0; color: var(--muted); flex: 1 }
 .note { align-self: flex-start; font-size: 12.5px; font-weight: 500; color: var(--note); background: var(--note-bg); border-radius: 999px; padding: 3px 10px }
@@ -142,7 +144,8 @@ const GRUPOS = [
       links: [["Abrir", "https://mensagens-mfmo.pages.dev/#conversas"]] },
     { nome: "Controladoria", icone: "chart", desc: "Sistema jurídico da Controladoria: prazos, andamentos e indicadores.",
       nota: "Só funciona na rede do escritório", links: [["Abrir", "http://172.22.1.188:8501/"]] },
-    { nome: "Kit de pagamento Elektro", icone: "receipt", desc: "Monta o kit de solicitação de pagamento da Elektro a partir dos documentos do processo.",
+    { nome: "Pagamento Grupo Neoenergia", logo: "neoenergia_simbolo.png", icone: "receipt",
+      desc: "Monta os kits de solicitação de pagamento das equipes Elektro e Celpe, com calculadora de custas e apólice. Cada equipe entra com o próprio código.",
       nota: "Só funciona na rede do escritório", links: [["Abrir", "http://172.22.1.188:8503/"]] },
     { nome: "Meridio", icone: "folder", desc: "Sistema de gestão processual do escritório (Kurier).",
       links: [["Abrir", "https://srvmk03.kuriermeridio.com.br/MFMO/#/home/"]] },
@@ -168,6 +171,9 @@ const GRUPOS = [
               ["Banco do Brasil", "https://www63.bb.com.br/portalbb/djo/id/IdDeposito,802,4647,4650,0,1.bbx"]] },
   ]},
   { titulo: "Ferramentas", itens: [
+    { nome: "Nova Demanda Axia", icone: "doc",
+      desc: "Análise de inicial da carteira Eletrobras/Axia: texto para cadastro, pasta do processo com rol e tese de defesa, e minuta da contestação com as teses da equipe.",
+      nota: "Só funciona na rede do escritório", links: [["Abrir", "http://172.22.1.188:8504/"]] },
     { nome: "Extensão Whom (certificado digital)", icone: "puzzle", largo: true,
       desc: "Necessária para usar o certificado digital no Meridio, no PJe e no e-Doc do TST.",
       passos: ["Clique em “Baixar extensão” (abre a Chrome Web Store).", "Clique em “Usar no Chrome” e confirme em “Adicionar extensão”.", "Fixe o ícone do Whom na barra do navegador e reabra o Meridio."],
@@ -214,7 +220,7 @@ function card(it) {
   const hosts = [...new Set(it.links.map(l => host(l[1])))].join(" · ");
   return `
   <article class="card">
-    <div class="card-top"><div class="ico">${svg(it.icone)}</div><h3>${esc(it.nome)}</h3></div>
+    <div class="card-top"><div class="ico${it.logo ? " marca" : ""}">${it.logo ? `<img src="${esc(it.logo)}" alt="">` : svg(it.icone)}</div><h3>${esc(it.nome)}</h3></div>
     <p>${esc(it.desc)}</p>
     ${it.nota ? `<span class="note">${esc(it.nota)}</span>` : ""}
     <span class="url">${esc(hosts)}</span>
