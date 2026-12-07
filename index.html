@@ -136,6 +136,9 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 // Cada item: nome, desc, icone, links: [[rótulo, url], ...]; opcionais: nota, passos, largo
 const GRUPOS = [
   { titulo: "Sistemas do escritório", itens: [
+    { nome: "Nova Demanda Axia", icone: "doc",
+      desc: "Análise de inicial da carteira Eletrobras/Axia: texto para cadastro, pasta do processo com rol e tese de defesa, e minuta da contestação com as teses da equipe.",
+      nota: "Só funciona na rede do escritório", links: [["Abrir", "http://192.168.2.102:8504/"]] },
     { nome: "Pauta", icone: "cal", desc: "Audiências da semana por equipe, com prepostos, advogados e links das salas.",
       links: [["Abrir", "https://pauta-mfmo.pages.dev"]] },
     { nome: "Regularização", icone: "check", desc: "Regularização de depósitos, garantias e destinação de valores nos processos.",
@@ -171,9 +174,6 @@ const GRUPOS = [
               ["Banco do Brasil", "https://www63.bb.com.br/portalbb/djo/id/IdDeposito,802,4647,4650,0,1.bbx"]] },
   ]},
   { titulo: "Ferramentas", itens: [
-    { nome: "Nova Demanda Axia", icone: "doc",
-      desc: "Análise de inicial da carteira Eletrobras/Axia: texto para cadastro, pasta do processo com rol e tese de defesa, e minuta da contestação com as teses da equipe.",
-      nota: "Só funciona na rede do escritório", links: [["Abrir", "http://192.168.2.102:8504/"]] },
     { nome: "Extensão Whom (certificado digital)", icone: "puzzle", largo: true,
       desc: "Necessária para usar o certificado digital no Meridio, no PJe e no e-Doc do TST.",
       passos: ["Clique em “Baixar extensão” (abre a Chrome Web Store).", "Clique em “Usar no Chrome” e confirme em “Adicionar extensão”.", "Fixe o ícone do Whom na barra do navegador e reabra o Meridio."],
